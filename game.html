@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SPACY - Future Wear</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE --- */
+        body { margin: 0; overflow-x: hidden; background: #000; font-family: 'Rajdhani', sans-serif; color: white; }
+        
+        /* --- JEU EN BACKGROUND (FIXE) --- */
+        #canvas-container { 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh; 
+            z-index: 0; 
+        }
+
+        /* --- SITE MERCH (OVERLAY) --- */
+        #website-overlay {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            pointer-events: none; /* Permet de jouer à travers le site */
+        }
+
+        /* --- HEADER --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 50px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+        }
+        .logo {
+            font-family: 'Orbitron', sans-serif; font-size: 3rem; font-weight: 900;
+            letter-spacing: 5px; color: #fff; text-shadow: 0 0 20px #0ff;
+            pointer-events: auto; cursor: pointer;
+        }
+        .cart-btn {
+            font-family: 'Orbitron', sans-serif;
+            border: 1px solid #fff; padding: 10px 20px;
+            pointer-events: auto; cursor: pointer;
+            transition: 0.3s; background: rgba(0,0,0,0.5);
+        }
+        .cart-btn:hover { background: #fff; color: #000; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 80vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center;
+        }
+        .hero h2 {
+            font-family: 'Orbitron', sans-serif; font-size: 5vw; margin: 0;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            mix-blend-mode: overlay;
+        }
+        .hero p { font-size: 1.5rem; letter-spacing: 2px; margin-top: 10px; text-transform: uppercase; }
+        
+        /* --- PRODUCTS GRID --- */
+        .collection-title {
+            text-align: center; font-family: 'Orbitron', sans-serif; font-size: 3rem; margin-bottom: 50px;
+            text-shadow: 0 0 10px #f0f;
+        }
+        
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            padding: 50px 10%;
+            background: linear-gradient(to top, #000 10%, transparent);
+            padding-bottom: 150px;
+        }
+
+        .product-card {
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            pointer-events: auto; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            border-color: #0ff;
+        }
+
+        .product-image {
+            width: 100%; height: 300px;
+            background: linear-gradient(45deg, #111, #222);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .holo-shirt {
+            width: 150px; height: 180px; background: #333;
+            clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 100%, 0% 100%, 0% 20%);
+            background: linear-gradient(135deg, #333 0%, #555 50%, #222 100%);
+            position: relative;
+        }
+        .holo-shirt::after {
+            content: 'SPACY'; position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            color: rgba(255,255,255,0.8); font-family: 'Orbitron'; font-size: 1.2rem;
+        }
+
+        .product-name { font-size: 1.5rem; font-weight: 700; margin: 10px 0; }
+        .product-price { font-size: 1.2rem; color: #0ff; margin-bottom: 20px; }
+        
+        .buy-btn {
+            width: 100%; padding: 15px;
+            background: transparent; border: 1px solid #0ff; color: #0ff;
+            font-family: 'Orbitron'; text-transform: uppercase; cursor: pointer;
+            transition: 0.3s;
+        }
+        .buy-btn:hover { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
+
+        footer {
+            text-align: center; padding: 50px; background: #000; color: #555;
+            font-size: 0.9rem; pointer-events: auto;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <main id="website-overlay">
+        <nav>
+            <div class="logo">SPACY</div>
+            <div class="cart-btn">PANIER (0)</div>
+        </nav>
+
+        <section class="hero">
+            <h2>WEAR THE<br>UNIVERSE</h2>
+            <p>Collection Cyberpunk 2077 // Édition Limitée</p>
+        </section>
+
+        <section id="shop">
+            <h3 class="collection-title">NOUVEAUX ARRIVAGES</h3>
+            <div class="products-container">
+                <article class="product-card">
+                    <div class="product-image"><div class="holo-shirt" style="filter: hue-rotate(0deg);"></div></div>
+                    <div class="product-name">NEON HOODIE V1</div>
+                    <div class="product-price">89.99 €</div>
+                    <button class="buy-btn" onclick="addToCart('NEON HOODIE V1')">AJOUTER</button>
+                </article>
+
+                <article class="product-card">
+                    <div class="product-image"><div class="holo-shirt" style="filter: hue-rotate(90deg);"></div></div>
+                    <div class="product-name">CYBER TEE X</div>
+                    <div class="product-price">45.00 €</div>
+                    <button class="buy-btn" onclick="addToCart('CYBER TEE X')">AJOUTER</button>
+                </article>
+
+                <article class="product-card">
+                    <div class="product-image"><div class="holo-shirt" style="filter: hue-rotate(240deg);"></div></div>
+                    <div class="product-name">VOID JACKET</div>
+                    <div class="product-price">120.00 €</div>
+                    <button class="buy-btn" onclick="addToCart('VOID JACKET')">AJOUTER</button>
+                </article>
+            </div>
+        </section>
+
+        <footer><p>© 2026 SPACY BRAND. LIVRAISON INTERGALACTIQUE DISPONIBLE.</p></footer>
+    </main>
+
+    <script>
+        function addToCart(product) { alert(product + " ajouté !"); }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'https://unpkg.com/three@0.128.0/build/three.module.js';
+
+        const COLORS = {
+            background: 0x08001a,
+            playerBody: 0x3366ff,
+            playerDetail: 0x00ffff,
+            asteroid: 0x885544,
+            fog: 0x08001a,
+            explosion: 0xffaa00
+        };
+
+        let scene, camera, renderer;
+        let playerGroup, gridHelper, particleSystem, sun;
+        let obstacles = [];
+        let explosionParticles; // Pour stocker l'explosion
+        let frameId;
+        let speed = 0.8; 
+        let targetX = 0;
+        let worldHue = 0;
+        
+        // État du jeu
+        let isExploding = false; // Remplace gameActive pour gérer l'animation de mort
+        let gameStartTime = 0;
+        let portal = null;
+        let portalActive = false;
+        let inCityDimension = false;
+        let cityBuildings = [];
+        let cityVehicles = [];
+        let cityRoads = [];
+        let cityEnterTime = 0;
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(COLORS.background);
+            scene.fog = new THREE.FogExp2(COLORS.fog, 0.008);
+
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 300);
+            camera.position.set(0, 4, 12);
+            camera.lookAt(0, 1, -20);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true; 
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+            dirLight.position.set(10, 20, 5);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const dynamicLight = new THREE.PointLight(0xff00ff, 1, 50);
+            dynamicLight.position.set(0, 5, -10);
+            scene.add(dynamicLight);
+            
+            createWorld();
+            createPlayer();
+            createParticles();
+
+            document.addEventListener('mousemove', onDocumentMouseMove, false);
+            window.addEventListener('resize', onWindowResize, false);
+
+            gameStartTime = Date.now();
+            animate();
+        }
+
+        function createPlayer() {
+            playerGroup = new THREE.Group();
+            const shipMat = new THREE.MeshStandardMaterial({ color: COLORS.playerBody, roughness: 0.4, metalness: 0.7 });
+            const detailMat = new THREE.MeshStandardMaterial({ color: COLORS.playerDetail, emissive: COLORS.playerDetail, emissiveIntensity: 0.5 });
+
+            const bodyGeo = new THREE.CylinderGeometry(0.5, 0.2, 4, 8);
+            bodyGeo.rotateX(Math.PI / 2);
+            const body = new THREE.Mesh(bodyGeo, shipMat);
+            playerGroup.add(body);
+
+            const wingGeo = new THREE.BoxGeometry(5, 0.1, 1.5);
+            const wing = new THREE.Mesh(wingGeo, shipMat);
+            wing.position.z = 0.5;
+            playerGroup.add(wing);
+
+            const tailGeo = new THREE.BoxGeometry(0.1, 1.5, 1);
+            const tail1 = new THREE.Mesh(tailGeo, shipMat);
+            tail1.position.set(-1.5, 0.5, 1.8);
+            tail1.rotation.z = 0.3;
+            playerGroup.add(tail1);
+            const tail2 = tail1.clone();
+            tail2.position.x = 1.5;
+            tail2.rotation.z = -0.3;
+            playerGroup.add(tail2);
+
+            const cockpitGeo = new THREE.SphereGeometry(0.4, 16, 16);
+            const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0, metalness: 1 });
+            const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
+            cockpit.scale.z = 1.5;
+            cockpit.position.set(0, 0.4, -0.5);
+            playerGroup.add(cockpit);
+
+            const engineGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 16);
+            engineGeo.rotateX(Math.PI / 2);
+            const engineL = new THREE.Mesh(engineGeo, detailMat);
+            engineL.position.set(-0.8, 0, 2.2);
+            playerGroup.add(engineL);
+            const engineR = engineL.clone();
+            engineR.position.set(0.8, 0, 2.2);
+            playerGroup.add(engineR);
+
+            const engineLight = new THREE.PointLight(0x00ffff, 2, 10);
+            engineLight.position.set(0, 0, 3);
+            playerGroup.add(engineLight);
+
+            playerGroup.position.y = 1.5;
+            scene.add(playerGroup);
+        }
+
+        // --- GESTION EXPLOSION ---
+        function createExplosion(position) {
+            const particleCount = 60;
+            const geometry = new THREE.BufferGeometry();
+            const positions = [];
+            const velocities = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                positions.push(position.x, position.y, position.z);
+                
+                // Vitesse aléatoire dans toutes les directions
+                velocities.push(
+                    (Math.random() - 0.5) * 3,
+                    (Math.random() - 0.5) * 3,
+                    (Math.random() - 0.5) * 3
+                );
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            
+            const material = new THREE.PointsMaterial({
+                color: COLORS.explosion,
+                size: 0.8,
+                transparent: true,
+                opacity: 1
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            particles.userData = { velocities: velocities };
+            scene.add(particles);
+            return particles;
+        }
+
+        function updateExplosion() {
+            if (!explosionParticles) return;
+
+            const positions = explosionParticles.geometry.attributes.position.array;
+            const velocities = explosionParticles.userData.velocities;
+
+            for (let i = 0; i < positions.length; i += 3) {
+                positions[i] += velocities[i / 3 * 3] * 0.2;     // X
+                positions[i + 1] += velocities[i / 3 * 3 + 1] * 0.2; // Y
+                positions[i + 2] += velocities[i / 3 * 3 + 2] * 0.2; // Z
+            }
+
+            explosionParticles.geometry.attributes.position.needsUpdate = true;
+            explosionParticles.material.opacity -= 0.02; // Fade out
+            explosionParticles.material.size *= 0.95; // Shrink
+        }
+
+        function createAsteroidGeometry(radius) {
+            const geometry = new THREE.SphereGeometry(radius, 16, 12);
+            const positionAttribute = geometry.attributes.position;
+            const positions = positionAttribute.array;
+            for (let i = 0; i < positions.length; i += 3) {
+                const noise = 0.3; 
+                positions[i] += (Math.random() - 0.5) * noise;
+                positions[i+1] += (Math.random() - 0.5) * noise;
+                positions[i+2] += (Math.random() - 0.5) * noise;
+            }
+            geometry.computeVertexNormals();
+            return geometry;
+        }
+
+        function spawnObstacle() {
+            const radius = 1.0 + Math.random() * 1.5;
+            const geometry = createAsteroidGeometry(radius);
+            const material = new THREE.MeshStandardMaterial({ color: COLORS.asteroid, roughness: 0.9, metalness: 0.1, flatShading: true });
+            const asteroid = new THREE.Mesh(geometry, material);
+            asteroid.castShadow = true;
+            asteroid.receiveShadow = true;
+            asteroid.position.z = -200; 
+            asteroid.position.x = (Math.random() - 0.5) * 30; 
+            asteroid.position.y = 1 + (Math.random() * 4); 
+            asteroid.userData.rotSpeed = { x: Math.random() * 0.04 - 0.02, y: Math.random() * 0.04 - 0.02 };
+            asteroid.userData.radius = radius;
+            scene.add(asteroid);
+            obstacles.push(asteroid);
+        }
+
+        function createWorld() {
+            const gridInfo = { size: 400, divisions: 80 }; 
+            gridHelper = new THREE.GridHelper(gridInfo.size, gridInfo.divisions, 0xffffff, 0xffffff);
+            gridHelper.position.y = -2;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.5;
+            scene.add(gridHelper);
+            const sunGeo = new THREE.CircleGeometry(40, 64);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }); 
+            sun = new THREE.Mesh(sunGeo, sunMat);
+            sun.position.set(0, 20, -180); 
+            scene.add(sun);
+        }
+
+        function createParticles() {
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 300;
+                posArray[i+2] = (Math.random() - 0.5) * 300; 
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({ size: 0.2, color: 0xffffff, transparent: true, opacity: 0.6 });
+            particleSystem = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particleSystem);
+        }
+
+        // --- CRÉATION DU PORTAIL ---
+        function createPortal() {
+            const portalGroup = new THREE.Group();
+            
+            // Tore principal (anneau du portail)
+            const torusGeometry = new THREE.TorusGeometry(3, 0.3, 16, 100);
+            const portalMaterial = new THREE.MeshStandardMaterial({
+                color: 0x00ffff,
+                emissive: 0x00ffff,
+                emissiveIntensity: 1,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            
+            // Créer plusieurs anneaux pour l'effet
+            for (let i = 0; i < 5; i++) {
+                const ring = new THREE.Mesh(torusGeometry, portalMaterial.clone());
+                ring.rotation.x = Math.PI / 2;
+                ring.position.z = (i - 2) * 0.2;
+                ring.scale.set(1 + i * 0.1, 1 + i * 0.1, 1);
+                portalGroup.add(ring);
+            }
+            
+            // Centre du portail (effet de distorsion)
+            const centerGeometry = new THREE.CircleGeometry(2.5, 32);
+            const centerMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.DoubleSide
+            });
+            const center = new THREE.Mesh(centerGeometry, centerMaterial);
+            center.rotation.x = Math.PI / 2;
+            portalGroup.add(center);
+            
+            // Particules autour du portail
+            const portalParticlesGeo = new THREE.BufferGeometry();
+            const portalParticlesCount = 100;
+            const portalPosArray = new Float32Array(portalParticlesCount * 3);
+            for(let i = 0; i < portalParticlesCount * 3; i += 3) {
+                const angle = (i / 3) * Math.PI * 2 / portalParticlesCount;
+                const radius = 3.5 + Math.random() * 1;
+                portalPosArray[i] = Math.cos(angle) * radius;
+                portalPosArray[i + 1] = (Math.random() - 0.5) * 2;
+                portalPosArray[i + 2] = Math.sin(angle) * radius;
+            }
+            portalParticlesGeo.setAttribute('position', new THREE.BufferAttribute(portalPosArray, 3));
+            const portalParticlesMat = new THREE.PointsMaterial({
+                color: 0x00ffff,
+                size: 0.3,
+                transparent: true,
+                opacity: 0.8
+            });
+            const portalParticles = new THREE.Points(portalParticlesGeo, portalParticlesMat);
+            portalGroup.add(portalParticles);
+            
+            portalGroup.position.set(0, 2, -30);
+            portalGroup.userData.particles = portalParticles;
+            portalGroup.userData.center = center;
+            portalGroup.userData.rings = portalGroup.children.filter(child => child instanceof THREE.Mesh && child.geometry instanceof THREE.TorusGeometry);
+            
+            scene.add(portalGroup);
+            return portalGroup;
+        }
+
+        function updatePortal() {
+            if (!portal || !portalActive) return;
+            
+            // Déplacer le portail avec l'environnement
+            portal.position.z += speed;
+            if (portal.position.z > 20) {
+                portal.position.z = -30;
+            }
+            
+            // Rotation des anneaux
+            portal.userData.rings.forEach((ring, index) => {
+                ring.rotation.z += 0.01 * (index % 2 === 0 ? 1 : -1);
+            });
+            
+            // Animation du centre
+            portal.userData.center.material.opacity = 0.3 + Math.sin(Date.now() * 0.005) * 0.2;
+            portal.userData.center.rotation.z += 0.02;
+            
+            // Animation des particules
+            const positions = portal.userData.particles.geometry.attributes.position.array;
+            for(let i = 0; i < positions.length; i += 3) {
+                const angle = Math.atan2(positions[i + 2], positions[i]);
+                positions[i] = Math.cos(angle + 0.01) * (3.5 + Math.random() * 1);
+                positions[i + 2] = Math.sin(angle + 0.01) * (3.5 + Math.random() * 1);
+            }
+            portal.userData.particles.geometry.attributes.position.needsUpdate = true;
+            
+            // Vérifier collision avec le vaisseau
+            const distance = playerGroup.position.distanceTo(portal.position);
+            if (distance < 4) {
+                if (!inCityDimension) {
+                    enterCityDimension();
+                } else {
+                    returnToGalaxyDimension();
+                }
+            }
+        }
+
+        // --- CHANGEMENT DE DIMENSION ---
+        function enterCityDimension() {
+            inCityDimension = true;
+            
+            // Supprimer le portail
+            if (portal) {
+                scene.remove(portal);
+                portal = null;
+                portalActive = false;
+            }
+            
+            // Changer le fond avec une ambiance plus chaleureuse
+            scene.background = new THREE.Color(0x1a0a2a);
+            scene.fog = new THREE.FogExp2(0x1a0a2a, 0.012);
+            
+            // Enregistrer le temps d'entrée dans la ville
+            cityEnterTime = Date.now();
+            
+            // Supprimer les particules d'étoiles
+            if (particleSystem) {
+                scene.remove(particleSystem);
+                particleSystem = null;
+            }
+            
+            // Supprimer le soleil
+            if (sun) {
+                scene.remove(sun);
+                sun = null;
+            }
+            
+            // Supprimer les astéroïdes restants
+            obstacles.forEach(obs => scene.remove(obs));
+            obstacles = [];
+            
+            // Créer la ville futuriste
+            createFuturisticCity();
+        }
+
+        function createFuturisticCity() {
+            // Nettoyer les anciens éléments
+            cityBuildings.forEach(building => scene.remove(building));
+            cityBuildings = [];
+            cityVehicles.forEach(vehicle => scene.remove(vehicle));
+            cityVehicles = [];
+            cityRoads.forEach(road => scene.remove(road));
+            cityRoads = [];
+            
+            // Créer des routes
+            createCityRoads();
+            
+            // Créer des bâtiments futuristes alignés sur les routes
+            const roadPositions = [-30, -15, 0, 15, 30]; // Positions des routes
+            for (let i = 0; i < 60; i++) {
+                const building = createFuturisticBuilding();
+                // Aligner les bâtiments sur les routes ou entre elles
+                const roadIndex = Math.floor(Math.random() * roadPositions.length);
+                const offset = (Math.random() - 0.5) * 8;
+                building.position.x = roadPositions[roadIndex] + offset;
+                building.position.z = -100 - Math.random() * 400;
+                building.position.y = -2;
+                scene.add(building);
+                cityBuildings.push(building);
+            }
+            
+            // Créer des véhicules sur les routes
+            for (let i = 0; i < 30; i++) {
+                const vehicle = createFuturisticVehicle();
+                const roadIndex = Math.floor(Math.random() * roadPositions.length);
+                vehicle.position.x = roadPositions[roadIndex] + (Math.random() - 0.5) * 3;
+                vehicle.position.z = -50 - Math.random() * 400;
+                vehicle.position.y = 0.5;
+                vehicle.userData.roadIndex = roadIndex;
+                vehicle.userData.speed = 0.5 + Math.random() * 0.5;
+                scene.add(vehicle);
+                cityVehicles.push(vehicle);
+            }
+            
+            // Changer les couleurs de la grille pour un style urbain
+            if (gridHelper) {
+                gridHelper.material.color.setHex(0x444444);
+                gridHelper.material.opacity = 0.3;
+            }
+            
+            // Ajouter des néons dans la ville
+            addCityNeons();
+        }
+
+        function addCityNeons() {
+            // Ajouter des lumières néon colorées pour l'ambiance
+            const neonColors = [0xff00ff, 0x00ffff, 0xffff00, 0xff0080, 0x00ff80];
+            for (let i = 0; i < 20; i++) {
+                const neonLight = new THREE.PointLight(
+                    neonColors[Math.floor(Math.random() * neonColors.length)],
+                    2,
+                    50
+                );
+                neonLight.position.set(
+                    (Math.random() - 0.5) * 150,
+                    5 + Math.random() * 20,
+                    -50 - Math.random() * 200
+                );
+                scene.add(neonLight);
+            }
+        }
+
+        function createCityRoads() {
+            const roadPositions = [-30, -15, 0, 15, 30];
+            
+            roadPositions.forEach((xPos, index) => {
+                // Route principale avec reflets
+                const roadGeo = new THREE.PlaneGeometry(8, 1000);
+                const roadMat = new THREE.MeshStandardMaterial({
+                    color: 0x333333,
+                    roughness: 0.6,
+                    metalness: 0.3,
+                    emissive: 0x111111,
+                    emissiveIntensity: 0.1
+                });
+                const road = new THREE.Mesh(roadGeo, roadMat);
+                road.rotation.x = -Math.PI / 2;
+                road.position.set(xPos, -1.9, -500);
+                road.receiveShadow = true;
+                scene.add(road);
+                cityRoads.push(road);
+                
+                // Lignes néon au centre de la route
+                const lineGeo = new THREE.PlaneGeometry(0.3, 1000);
+                const lineMat = new THREE.MeshBasicMaterial({
+                    color: 0x00ffff,
+                    emissive: 0x00ffff,
+                    emissiveIntensity: 1.2
+                });
+                const centerLine = new THREE.Mesh(lineGeo, lineMat);
+                centerLine.rotation.x = -Math.PI / 2;
+                centerLine.position.set(xPos, -1.89, -500);
+                scene.add(centerLine);
+                cityRoads.push(centerLine);
+                
+                // Lignes de bordure
+                const borderLine1 = new THREE.Mesh(lineGeo, lineMat);
+                borderLine1.rotation.x = -Math.PI / 2;
+                borderLine1.position.set(xPos - 3.5, -1.89, -500);
+                scene.add(borderLine1);
+                cityRoads.push(borderLine1);
+                
+                const borderLine2 = new THREE.Mesh(lineGeo, lineMat);
+                borderLine2.rotation.x = -Math.PI / 2;
+                borderLine2.position.set(xPos + 3.5, -1.89, -500);
+                scene.add(borderLine2);
+                cityRoads.push(borderLine2);
+            });
+        }
+
+        function createFuturisticVehicle() {
+            const vehicleGroup = new THREE.Group();
+            
+            // Type de véhicule aléatoire
+            const vehicleType = Math.random();
+            
+            if (vehicleType < 0.5) {
+                // Vaisseau volant basique
+                const bodyGeo = new THREE.BoxGeometry(1.5, 0.4, 2.5);
+                const bodyMat = new THREE.MeshStandardMaterial({
+                    color: new THREE.Color().setHSL(Math.random(), 0.8, 0.5),
+                    metalness: 0.9,
+                    roughness: 0.1,
+                    emissive: new THREE.Color().setHSL(Math.random(), 0.8, 0.2),
+                    emissiveIntensity: 0.3
+                });
+                const body = new THREE.Mesh(bodyGeo, bodyMat);
+                vehicleGroup.add(body);
+                
+                // Ailerons
+                const wingGeo = new THREE.BoxGeometry(0.1, 0.6, 1);
+                const wing1 = new THREE.Mesh(wingGeo, bodyMat);
+                wing1.position.set(-0.8, 0.2, 0);
+                vehicleGroup.add(wing1);
+                const wing2 = wing1.clone();
+                wing2.position.set(0.8, 0.2, 0);
+                vehicleGroup.add(wing2);
+                
+                // Propulseurs
+                const engineGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.3, 8);
+                const engineMat = new THREE.MeshStandardMaterial({
+                    color: 0x00ffff,
+                    emissive: 0x00ffff,
+                    emissiveIntensity: 1
+                });
+                const engine1 = new THREE.Mesh(engineGeo, engineMat);
+                engine1.rotation.x = Math.PI / 2;
+                engine1.position.set(-0.5, -0.2, -1);
+                vehicleGroup.add(engine1);
+                const engine2 = engine1.clone();
+                engine2.position.set(0.5, -0.2, -1);
+                vehicleGroup.add(engine2);
+                
+            } else {
+                // Voiture terrestre futuriste
+                const bodyGeo = new THREE.BoxGeometry(1.2, 0.5, 2);
+                const bodyMat = new THREE.MeshStandardMaterial({
+                    color: new THREE.Color().setHSL(Math.random(), 0.8, 0.4),
+                    metalness: 0.8,
+                    roughness: 0.2
+                });
+                const body = new THREE.Mesh(bodyGeo, bodyMat);
+                vehicleGroup.add(body);
+                
+                // Cockpit
+                const cockpitGeo = new THREE.BoxGeometry(0.8, 0.3, 0.8);
+                const cockpitMat = new THREE.MeshStandardMaterial({
+                    color: 0x000033,
+                    metalness: 0.9,
+                    roughness: 0.1,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
+                cockpit.position.set(0, 0.3, 0.3);
+                vehicleGroup.add(cockpit);
+                
+                // Roues (simplifiées)
+                const wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 16);
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+                const wheels = [];
+                for (let i = 0; i < 4; i++) {
+                    const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                    wheel.rotation.z = Math.PI / 2;
+                    const x = (i % 2 === 0) ? -0.6 : 0.6;
+                    const z = (i < 2) ? 0.6 : -0.6;
+                    wheel.position.set(x, -0.25, z);
+                    vehicleGroup.add(wheel);
+                    wheels.push(wheel);
+                }
+                vehicleGroup.userData.wheels = wheels;
+            }
+            
+            return vehicleGroup;
+        }
+
+        function createFuturisticBuilding() {
+            const buildingGroup = new THREE.Group();
+            
+            // Hauteur et largeur aléatoires
+            const width = 4 + Math.random() * 6;
+            const depth = 4 + Math.random() * 6;
+            const height = 15 + Math.random() * 40;
+            
+            // Style de bâtiment aléatoire
+            const buildingStyle = Math.random();
+            
+            // Corps principal du bâtiment
+            const buildingGeo = new THREE.BoxGeometry(width, height, depth);
+            const baseHue = Math.random() * 0.1 + 0.5;
+            const buildingMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color().setHSL(baseHue, 0.6, 0.2 + Math.random() * 0.3),
+                metalness: 0.7,
+                roughness: 0.3,
+                emissive: new THREE.Color().setHSL(baseHue, 0.6, 0.05),
+                emissiveIntensity: 0.2
+            });
+            const building = new THREE.Mesh(buildingGeo, buildingMat);
+            building.position.y = height / 2;
+            building.castShadow = true;
+            building.receiveShadow = true;
+            buildingGroup.add(building);
+            
+            // Détails architecturaux
+            if (buildingStyle > 0.3) {
+                // Panneaux décoratifs
+                for (let i = 0; i < 3; i++) {
+                    const panelGeo = new THREE.BoxGeometry(width * 0.9, 2, 0.2);
+                    const panelMat = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color().setHSL(baseHue + 0.1, 0.8, 0.4),
+                        metalness: 0.9,
+                        roughness: 0.1
+                    });
+                    const panel = new THREE.Mesh(panelGeo, panelMat);
+                    panel.position.set(0, height * (0.3 + i * 0.3), depth / 2 + 0.1);
+                    buildingGroup.add(panel);
+                }
+            }
+            
+            // Fenêtres lumineuses avec plus de détails
+            const windowCount = Math.floor(height / 2.5);
+            const windowsPerRow = Math.floor(width / 1.5);
+            const windowWidth = (width * 0.9) / windowsPerRow;
+            
+            for (let floor = 0; floor < windowCount; floor++) {
+                for (let col = 0; col < windowsPerRow; col++) {
+                    if (Math.random() > 0.25) { // 75% des fenêtres allumées
+                        const windowGeo = new THREE.PlaneGeometry(windowWidth * 0.8, 1.2);
+                        // Couleurs plus chaleureuses (oranges, jaunes, roses)
+                        const windowHue = Math.random() * 0.15 + 0.05; // 0.05 à 0.2 (oranges/jaunes)
+                        const windowMat = new THREE.MeshBasicMaterial({
+                            color: new THREE.Color().setHSL(windowHue, 0.8, 0.6),
+                            emissive: new THREE.Color().setHSL(windowHue, 0.8, 0.6),
+                            emissiveIntensity: 1.5
+                        });
+                        const window = new THREE.Mesh(windowGeo, windowMat);
+                        const xPos = (col - (windowsPerRow - 1) / 2) * windowWidth;
+                        window.position.set(xPos, floor * 2.5 - height / 2 + 1.2, depth / 2 + 0.01);
+                        buildingGroup.add(window);
+                        
+                        // Fenêtre arrière
+                        const windowBack = window.clone();
+                        windowBack.position.z = -depth / 2 - 0.01;
+                        windowBack.rotation.y = Math.PI;
+                        buildingGroup.add(windowBack);
+                    }
+                }
+            }
+            
+            // Balcons sur certains étages
+            if (buildingStyle > 0.6 && Math.random() > 0.5) {
+                for (let i = 0; i < 3; i++) {
+                    const balconyGeo = new THREE.BoxGeometry(width * 0.7, 0.2, 1);
+                    const balconyMat = new THREE.MeshStandardMaterial({ color: 0x666666, metalness: 0.8 });
+                    const balcony = new THREE.Mesh(balconyGeo, balconyMat);
+                    balcony.position.set(0, height * (0.2 + i * 0.25), depth / 2 + 0.5);
+                    buildingGroup.add(balcony);
+                }
+            }
+            
+            // Structures sur le toit
+            if (Math.random() > 0.3) {
+                // Antenne principale
+                const antennaGeo = new THREE.CylinderGeometry(0.15, 0.15, 3 + Math.random() * 4, 8);
+                const antennaMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.9 });
+                const antenna = new THREE.Mesh(antennaGeo, antennaMat);
+                antenna.position.set(0, height + 1.5, 0);
+                buildingGroup.add(antenna);
+                
+                // Panneaux solaires ou structures
+                if (Math.random() > 0.5) {
+                    const panelGeo = new THREE.BoxGeometry(width * 0.6, 0.1, depth * 0.6);
+                    const panelMat = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.9 });
+                    const roofPanel = new THREE.Mesh(panelGeo, panelMat);
+                    roofPanel.rotation.x = Math.PI / 6;
+                    roofPanel.position.set(0, height - 0.5, 0);
+                    buildingGroup.add(roofPanel);
+                }
+            }
+            
+            // Néons publicitaires sur certains bâtiments
+            if (buildingStyle < 0.3 && Math.random() > 0.7) {
+                const signGeo = new THREE.PlaneGeometry(width * 0.8, 3);
+                const signMat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color().setHSL(Math.random(), 1, 0.5),
+                    emissive: new THREE.Color().setHSL(Math.random(), 1, 0.5),
+                    emissiveIntensity: 1.5
+                });
+                const sign = new THREE.Mesh(signGeo, signMat);
+                sign.position.set(0, height * 0.7, depth / 2 + 0.02);
+                buildingGroup.add(sign);
+            }
+            
+            return buildingGroup;
+        }
+
+        function updateCityBuildings() {
+            if (!inCityDimension) return;
+            
+            cityBuildings.forEach(building => {
+                building.position.z += speed * 0.8;
+                
+                // Réinitialiser la position si trop loin
+                if (building.position.z > 20) {
+                    building.position.z = -400 - Math.random() * 100;
+                    const roadPositions = [-30, -15, 0, 15, 30];
+                    const roadIndex = Math.floor(Math.random() * roadPositions.length);
+                    building.position.x = roadPositions[roadIndex] + (Math.random() - 0.5) * 8;
+                }
+            });
+        }
+
+        function updateCityVehicles() {
+            if (!inCityDimension) return;
+            
+            const roadPositions = [-30, -15, 0, 15, 30];
+            
+            cityVehicles.forEach(vehicle => {
+                const roadIndex = vehicle.userData.roadIndex;
+                const roadX = roadPositions[roadIndex];
+                
+                // Déplacer le véhicule
+                vehicle.position.z += speed * vehicle.userData.speed;
+                
+                // Maintenir le véhicule sur la route avec un léger décalage
+                vehicle.position.x += (roadX - vehicle.position.x) * 0.1;
+                
+                // Animer les roues si présentes
+                if (vehicle.userData.wheels) {
+                    vehicle.userData.wheels.forEach(wheel => {
+                        wheel.rotation.x += vehicle.userData.speed * 0.5;
+                    });
+                }
+                
+                // Réinitialiser la position si trop loin
+                if (vehicle.position.z > 20) {
+                    vehicle.position.z = -400 - Math.random() * 100;
+                    vehicle.userData.roadIndex = Math.floor(Math.random() * roadPositions.length);
+                }
+            });
+        }
+
+        function updateCityRoads() {
+            if (!inCityDimension) return;
+            
+            cityRoads.forEach(road => {
+                road.position.z += speed * 0.8;
+                
+                if (road.position.z > 20) {
+                    road.position.z = -500;
+                }
+            });
+        }
+
+        function onDocumentMouseMove(event) {
+            let mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            targetX = mouseX * 14; 
+        }
+
+        function updatePlayer() {
+            if(!playerGroup) return;
+            playerGroup.position.x += (targetX - playerGroup.position.x) * 0.1;
+            playerGroup.rotation.z = -(playerGroup.position.x - targetX) * 0.05; 
+            playerGroup.rotation.x = (playerGroup.position.x - targetX) * 0.01;
+            if(playerGroup.position.x > 14) playerGroup.position.x = 14;
+            if(playerGroup.position.x < -14) playerGroup.position.x = -14;
+        }
+
+        function updateEnvironment() {
+            // Vérifier si 10 secondes se sont écoulées
+            if (!inCityDimension && !portalActive && !isExploding) {
+                const elapsedTime = (Date.now() - gameStartTime) / 1000;
+                if (elapsedTime >= 10 && portal === null) {
+                    portal = createPortal();
+                    portalActive = true;
+                }
+            }
+            
+            // Vérifier si 10 secondes se sont écoulées dans la ville pour faire réapparaître le portail
+            if (inCityDimension && !portalActive && cityEnterTime > 0) {
+                const cityTime = (Date.now() - cityEnterTime) / 1000;
+                if (cityTime >= 10 && portal === null) {
+                    portal = createPortal();
+                    portalActive = true;
+                }
+            }
+            
+            if (!inCityDimension) {
+                worldHue += 0.001; 
+                if (worldHue > 1) worldHue = 0;
+                const currentColor = new THREE.Color().setHSL(worldHue, 1, 0.5);
+                if(sun) sun.material.color.copy(currentColor);
+                if(gridHelper) gridHelper.material.color.copy(currentColor);
+
+                gridHelper.position.z += speed;
+                if (gridHelper.position.z > 5) gridHelper.position.z = 0;
+                
+                if(particleSystem) {
+                    particleSystem.position.z += speed * 0.5;
+                    if(particleSystem.position.z > 150) particleSystem.position.z = -150;
+                }
+                
+                speed += 0.0001; 
+                if (Math.random() < 0.02 + (speed * 0.01)) { spawnObstacle(); }
+            } else {
+                // Mode ville futuriste
+                gridHelper.position.z += speed;
+                if (gridHelper.position.z > 5) gridHelper.position.z = 0;
+                speed += 0.0001;
+            }
+        }
+
+        function updateObstacles() {
+            if (inCityDimension) return; // Pas d'astéroïdes en mode ville
+            
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.position.z += speed; 
+                obs.rotation.x += obs.userData.rotSpeed.x;
+                obs.rotation.y += obs.userData.rotSpeed.y;
+
+                let collisionMargin = 1.3 + obs.userData.radius;
+                if (obs.position.z > -2 && obs.position.z < 2) { 
+                     if(Math.abs(obs.position.x - playerGroup.position.x) < collisionMargin) {
+                          triggerExplosion();
+                     }
+                }
+
+                if (obs.position.z > 15) {
+                    scene.remove(obs);
+                    obstacles.splice(i, 1);
+                }
+            }
+        }
+
+        function animate() {
+            frameId = requestAnimationFrame(animate);
+
+            if (!isExploding) {
+                // Jeu normal
+                updatePlayer();
+                updateEnvironment();
+                updateObstacles();
+                updatePortal();
+                updateCityBuildings();
+                updateCityVehicles();
+                updateCityRoads();
+            } else {
+                // Animation explosion seulement
+                updateExplosion();
+                // On continue juste de faire tourner l'environnement doucement pour pas que ce soit statique
+                gridHelper.position.z += speed * 0.2;
+                if (gridHelper.position.z > 5) gridHelper.position.z = 0;
+            }
+            
+            renderer.render(scene, camera);
+        }
+
+        // --- RETOUR DANS LA GALAXIE ---
+        function returnToGalaxyDimension() {
+            inCityDimension = false;
+            
+            // Supprimer le portail
+            if (portal) {
+                scene.remove(portal);
+                portal = null;
+                portalActive = false;
+            }
+            
+            // Nettoyer la ville
+            cityBuildings.forEach(building => scene.remove(building));
+            cityBuildings = [];
+            cityVehicles.forEach(vehicle => scene.remove(vehicle));
+            cityVehicles = [];
+            cityRoads.forEach(road => scene.remove(road));
+            cityRoads = [];
+            
+            // Restaurer l'environnement galaxie
+            scene.background = new THREE.Color(COLORS.background);
+            scene.fog = new THREE.FogExp2(COLORS.fog, 0.008);
+            
+            // Recréer les particules
+            if (!particleSystem) {
+                createParticles();
+            }
+            
+            // Recréer le soleil
+            if (!sun) {
+                const sunGeo = new THREE.CircleGeometry(40, 64);
+                const sunMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }); 
+                sun = new THREE.Mesh(sunGeo, sunMat);
+                sun.position.set(0, 20, -180); 
+                scene.add(sun);
+            }
+            
+            // Reset timer pour le prochain portail
+            gameStartTime = Date.now();
+            cityEnterTime = 0;
+        }
+
+        // --- NOUVELLE LOGIQUE CRASH ---
+        function triggerExplosion() {
+            if(isExploding) return; // Empêcher double trigger
+            isExploding = true;
+            
+            // 1. Créer explosion à la position du joueur
+            explosionParticles = createExplosion(playerGroup.position);
+            
+            // 2. Cacher le joueur
+            playerGroup.visible = false;
+
+            // 3. Programmer le reset automatique
+            setTimeout(resetGame, 1500);
+        }
+
+        function resetGame() {
+            // Nettoyage explosion
+            if(explosionParticles) {
+                scene.remove(explosionParticles);
+                explosionParticles = null;
+            }
+
+            // Nettoyage obstacles
+            obstacles.forEach(obs => scene.remove(obs));
+            obstacles = [];
+            
+            // Nettoyage portail
+            if (portal) {
+                scene.remove(portal);
+                portal = null;
+                portalActive = false;
+            }
+            
+            // Reset dimension
+            if (inCityDimension) {
+                // Retour à la dimension galaxie
+                cityBuildings.forEach(building => scene.remove(building));
+                cityBuildings = [];
+                cityVehicles.forEach(vehicle => scene.remove(vehicle));
+                cityVehicles = [];
+                cityRoads.forEach(road => scene.remove(road));
+                cityRoads = [];
+                inCityDimension = false;
+                cityEnterTime = 0;
+                
+                // Restaurer l'environnement galaxie
+                scene.background = new THREE.Color(COLORS.background);
+                scene.fog = new THREE.FogExp2(COLORS.fog, 0.008);
+                
+                // Recréer les particules si elles n'existent pas
+                if (!particleSystem) {
+                    createParticles();
+                }
+                
+                // Recréer le soleil si nécessaire
+                if (!sun) {
+                    const sunGeo = new THREE.CircleGeometry(40, 64);
+                    const sunMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }); 
+                    sun = new THREE.Mesh(sunGeo, sunMat);
+                    sun.position.set(0, 20, -180); 
+                    scene.add(sun);
+                }
+            }
+            
+            // Reset valeurs
+            speed = 0.8; 
+            playerGroup.position.x = 0;
+            playerGroup.visible = true; // Réafficher joueur
+            gameStartTime = Date.now(); // Reset timer
+            
+            isExploding = false;
+        };
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        init();
+    </script>
+</body>
+</html>
